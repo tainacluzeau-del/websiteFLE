@@ -78,12 +78,12 @@ h1,h2,.fr{font-family:'Fredoka',sans-serif}
  <defs>
   <symbol id="fh" viewBox="0 0 100 100">
    <ellipse cx="50" cy="62" rx="40" ry="32" fill="#06D6A0"/>
+   <ellipse cx="50" cy="19.5" rx="27" ry="12" fill="#E63946"/><circle cx="50" cy="6" r="3.5" fill="#E63946"/>
    <circle cx="27" cy="34" r="17" fill="#06D6A0"/><circle cx="73" cy="34" r="17" fill="#06D6A0"/>
    <circle cx="27" cy="34" r="12" fill="#fff"/><circle cx="73" cy="34" r="12" fill="#fff"/>
    <circle cx="29" cy="35" r="6" fill="#1E293B"/><circle cx="71" cy="35" r="6" fill="#1E293B"/>
    <path d="M28 66q22 22 44 0" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
    <circle cx="22" cy="60" r="5" fill="#FF8FA0" opacity=".6"/><circle cx="78" cy="60" r="5" fill="#FF8FA0" opacity=".6"/>
-   <ellipse cx="50" cy="19" rx="26" ry="9" fill="#1E293B"/><circle cx="50" cy="9" r="3.5" fill="#1E293B"/>
   </symbol>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
    <stop offset="0" stop-color="#7ccbf0"/><stop offset=".108" stop-color="#d9f3fb"/><stop offset=".1112" stop-color="#46c6d8"/>
@@ -446,7 +446,7 @@ function draw(dt,instant){
  const m=F.y<0?Math.round(-F.y*1.2):Math.round(F.y*F.y/10),h=(F.y<0?'+':'−')+Math.abs(m)+' '+t().m;if(h!==lastHud){lastHud=h;$('alt').textContent=h}
  milestone(m);drawSnow()}
 let lastMs=0;const MS=[100,250,500,750,1000];
-function milestone(m){if(F.y<0)return;const k=MS.filter(v=>m>=v).length;if(k>lastMs){lastMs=k;if(!RM)$('alt').animate([{transform:'scale(1)',background:'rgba(0,0,0,.32)'},{transform:'scale(1.5)',background:'#FFD166'},{transform:'scale(1)',background:'rgba(0,0,0,.32)'}],{duration:900})}else if(k<lastMs)lastMs=k}
+function milestone(m){if(F.y<0)return;const k=MS.filter(v=>m>=v).length;if(k>lastMs){lastMs=k;if(!RM)ANIM($('alt'),[{transform:'scale(1)',background:'rgba(0,0,0,.32)'},{transform:'scale(1.5)',background:'#FFD166'},{transform:'scale(1)',background:'rgba(0,0,0,.32)'}],{duration:900})}else if(k<lastMs)lastMs=k}
 function drawSnow(){const c=sctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,SW,SHt);if(RM||F.y<2)return;const a=clamp((F.y-2)/12,0,1);c.fillStyle='#dff6ff';
  for(const d of DOTS){const x=((d.x*SW-cam.x*d.f)%SW+SW)%SW,y=((d.y*SHt-cam.y*d.f)%SHt+SHt)%SHt;c.globalAlpha=a*(.2+d.f*.4);c.beginPath();c.arc(x,y,d.f*2.2+.4,0,6.283);c.fill()}c.globalAlpha=1}
 function snap(){const c=camTarget();cam.x=c.x;cam.y=c.y;draw(0,true)}
@@ -457,13 +457,41 @@ function tween(ms,fn,ease){ms*=TS;return new Promise(res=>{if(RM||ms<=0){fn(1,1)
 const wait=ms=>tween(ms,()=>{});
 function el(cls,css,txt){const d=document.createElement('div');d.className='p '+cls;d.style.cssText=css;if(txt)d.textContent=txt;fx.appendChild(d);return d}
 function scr(wx,wy){const p=w2px(wx,wy);return[p[0]-cam.x,p[1]-cam.y]}
-function go(d,kf,dur,ease){const a=d.animate(kf,{duration:dur*TS,easing:ease||'ease-out',fill:'forwards'});a.onfinish=()=>d.remove()}
+/* Animation par requestAnimationFrame (remplace Element.animate, peu fiable sur Safari) : transform, opacity, background */
+const IS_WEBKIT=/iP(hone|ad|od)/.test(navigator.userAgent)||/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+function ANIM(el,kf,o){
+ if(!IS_WEBKIT&&el.animate)return el.animate(kf,o);
+ const dur=o.duration||0,ease=o.easing||'linear',res={onfinish:null,finished:null};
+ const EA={linear:p=>p,'ease-out':p=>1-Math.pow(1-p,2.2),'ease-in':p=>Math.pow(p,2.2),'ease-in-out':p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,ease:p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2};
+ const E=EA[ease]||EA.linear;
+ const pt=s=>{if(!s||s==='none')return null;const r=[];s.replace(/(\w+)\(([^)]*)\)/g,(m,f,a)=>{r.push([f,a.split(',').map(parseFloat)])});return r};
+ const ident=l=>l.map(([f,a])=>[f,a.map(()=>/scale/.test(f)?1:0)]);
+ const col=s=>{if(!s)return null;if(s[0]==='#'){const h=s.slice(1);return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),1]}const m=s.match(/[\d.]+/g).map(parseFloat);return[m[0],m[1],m[2],m.length>3?m[3]:1]};
+ let tl=kf.map(k=>pt(k.transform));const base=tl.find(x=>x);
+ const tpl=tl.reduce((a,x)=>x&&x.length>(a?a.length:0)?x:a,null);
+ tl=tl.map(x=>{if(!tpl)return null;const id=ident(tpl);if(!x)return id;return id.map(([f,a],j)=>{const m=x.find(y=>y[0]===f);return m?[f,m[1]]:[f,a]})});
+ const n=kf.length,offs=kf.map((k,i)=>k.offset!=null?k.offset:i/(n-1));
+ const cl=kf.map(k=>col(k.background));
+ const unit=f=>/rotate/.test(f)?'deg':/scale/.test(f)?'':'px';
+ const at=p=>{let i=0;while(i<n-2&&p>offs[i+1])i++;const a=offs[i],b=offs[i+1],u=b>a?Math.min(1,Math.max(0,(p-a)/(b-a))):1;return[i,u]};
+ const lerp=(x,y,u)=>x+(y-x)*u;
+ const apply=p=>{const[i,u]=at(p);
+  if(tl[i]&&tl[i+1])el.style.transform=tl[i].map(([f,a],j)=>f+'('+a.map((v,k)=>lerp(v,tl[i+1][j][1][k],u)+unit(f)).join(',')+')').join(' ');
+  if(kf[i].opacity!=null)el.style.opacity=lerp(+kf[i].opacity,+kf[i+1].opacity,u);
+  if(cl[i]&&cl[i+1])el.style.background='rgba('+cl[i].map((v,k)=>Math.round(lerp(v,cl[i+1][k],u))).slice(0,3).join(',')+','+lerp(cl[i][3],cl[i+1][3],u)+')'};
+ res.finished=new Promise(ok=>{const t0=performance.now();
+  const step=now=>{const q=dur>0?Math.min(1,(now-t0)/dur):1;apply(E(q));
+   if(q<1)requestAnimationFrame(step);
+   else{if(!o.fill){el.style.transform='';el.style.opacity='';el.style.background=''}if(res.onfinish)res.onfinish();ok()}};
+  requestAnimationFrame(step)});
+ return res}
+function go(d,kf,dur,ease){const a=ANIM(d,kf,{duration:dur*TS,easing:ease||'ease-out',fill:'forwards'});a.onfinish=()=>d.remove()}
 function bubbles(wx,wy,n){if(RM)return;const c=scr(wx,wy);for(let i=0;i<(n||3);i++){const s=u*R(.15,.38),dx=R(-.8,.8)*u,d=el('','width:'+s+'px;height:'+s+'px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.18);left:'+(c[0]+R(-.4,.4)*u)+'px;top:'+c[1]+'px');go(d,[{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx+'px,'+(-R(2,3.8)*u)+'px)',opacity:0}],R(1100,1800),'ease-in')}}
 function splash(wx,wy){sSplash();if(RM)return;const c=scr(wx,wy);for(let i=0;i<22;i++){const s=u*R(.14,.3),dx=R(-3,3)*u,up=R(1.8,5)*u,d=el('','width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;left:'+c[0]+'px;top:'+c[1]+'px');go(d,[{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(-up)+'px)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+(.4*u)+'px)',opacity:0}],R(800,1200),'linear')}ring(wx,wy,3)}
 function ring(wx,wy,n){if(RM)return;const c=scr(wx,wy);for(let i=0;i<(n||2);i++){const w=u*1.2,d=el('','width:'+w+'px;height:'+w*.3+'px;border-radius:50%;border:2px solid rgba(255,255,255,.85);left:'+(c[0]-w/2)+'px;top:'+(c[1]-w*.15)+'px');go(d,[{transform:'scale(.2)',opacity:.9},{transform:'scale('+(3+i*1.4)+')',opacity:0}],900+i*220,'ease-out')}}
 function dust(wx,wy){if(RM)return;const c=scr(wx,wy);for(let i=0;i<5;i++){const s=u*R(.3,.6),d=el('','width:'+s+'px;height:'+s+'px;border-radius:50%;background:rgba(236,214,160,.7);left:'+(c[0]+R(-.5,.5)*u)+'px;top:'+(c[1]-s/2)+'px');go(d,[{transform:'translate(0,0) scale(.5)',opacity:.8},{transform:'translate('+R(-1,1)*u+'px,'+(-R(.4,1)*u)+'px) scale(1.6)',opacity:0}],R(600,900))}}
 function emoji(wx,wy,chars,n,spread,dur){if(RM)return;const c=scr(wx,wy);for(let i=0;i<n;i++){const d=el('','font-size:'+u*R(.7,1.1)+'px;left:'+c[0]+'px;top:'+c[1]+'px',chars[i%chars.length]);go(d,[{transform:'translate(0,0) scale(.4)',opacity:0},{transform:'translate('+R(-spread,spread)*u*.5+'px,'+(-R(.6,1.4)*u)+'px) scale(1)',opacity:1,offset:.25},{transform:'translate('+R(-spread,spread)*u+'px,'+(-R(2,4)*u)+'px) scale(.8)',opacity:0}],dur||1500,'ease-out')}}
-function flash(){if(RM)return;const f=$('flash');f.animate([{opacity:0},{opacity:.85},{opacity:0}],{duration:420})}
+function flash(){if(RM)return;const f=$('flash');ANIM(f,[{opacity:0},{opacity:.85},{opacity:0}],{duration:420})}
 function banner(txt){const b=$('banner');b.textContent=txt;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2300)}
 
 /* ---------- Mouvements ---------- */
@@ -473,7 +501,8 @@ async function hop(x1,y1,o){o=o||{};const h=o.h==null?2:o.h,ms=o.ms||620,spin=o.
  await tween(ms,p=>{F.x=x0+(x1-x0)*p;F.y=y0+(y1-y0)*p-4*h*p*(1-p);const s=Math.sin(p*Math.PI);F.sy=1+.2*s;F.sx=1-.1*s;F.rot=spin*360*p});
  F.rot=0;sLand();if(o.land)o.land();
  await tween(170*(o.f||1),p=>{const s=Math.sin(p*Math.PI);F.sy=1-.3*s;F.sx=1+.2*s});F.sx=F.sy=1}
-function padDip(i){const g=$('pad'+i);return tween(560,p=>{g.setAttribute('transform','translate(0 '+(.34*Math.sin(p*Math.PI)*(1-p*.3))+')')})}
+function padDip(i,ride){const g=$('pad'+i);let prev=0;return tween(560,p=>{const d=.34*Math.sin(p*Math.PI)*(1-p*.3);g.setAttribute('transform','translate(0 '+d+')');if(ride){F.y+=d-prev;prev=d}})}
+function ringW(x,y,n){if(RM)return;const w=$('world');for(let i=0;i<(n||2);i++){const e=document.createElementNS('http://www.w3.org/2000/svg','ellipse');e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('fill','none');e.setAttribute('stroke','#fff');e.setAttribute('stroke-width','.07');w.appendChild(e);const d=i*220;setTimeout(()=>{tween(1000,p=>{const q=1-Math.pow(1-p,2);e.setAttribute('rx',1.3+2.2*q);e.setAttribute('ry',(1.3+2.2*q)*.22);e.setAttribute('opacity',.9*(1-p))}).then(()=>e.remove())},d*TS)}}
 async function climb(k,f){const y0=F.y,y1=-1.1-1.9*k;sTick();await tween(430*f,p=>{F.y=y0+(y1-y0)*eio(p)-.3*Math.sin(p*Math.PI);F.rot=9*Math.sin(p*Math.PI*2);F.sx=1+.07*Math.sin(p*Math.PI*4)});F.rot=0;F.sx=1}
 async function swimTo(x1,y1,f,o){o=o||{};const x0=F.x,y0=F.y;let bc=0;sBub();await tween((o.ms||950)*f,p=>{F.x=x0+(x1-x0)*p;F.y=y0+(y1-y0)*p+.45*Math.sin(p*Math.PI*2);F.rot=9*Math.sin(p*Math.PI*2);const s=Math.sin(p*Math.PI*3);F.sx=1+.1*s;F.sy=1-.08*s;const n=Math.floor(p*8);if(n!==bc){bc=n;bubbles(F.x-1.2,F.y,2)}},eio);F.rot=0;F.sx=F.sy=1}
 async function subTo(x1,y1,f,o){o=o||{};const x0=F.x,y0=F.y,r0=F.rot;let bc=0;sBub();const tilt=Math.sign(y1-y0)*5;await tween((o.ms||900)*f,p=>{F.x=x0+(x1-x0)*p;F.y=y0+(y1-y0)*p;F.rot=o.pitch!=null?r0+(o.pitch-r0)*eio(Math.min(1,p*3)):tilt*Math.sin(p*Math.PI);const n=Math.floor(p*(o.ms||900)/160);if(n!==bc){bc=n;bubbles(F.x-3.6,F.y+.3,2)}},eio);if(o.pitch==null)F.rot=0}
@@ -483,7 +512,7 @@ function placeSub(cx,cy,show){const g=$('restsub');g.style.display=show?'':'none
 
 const SW0=79.2;
 async function step(st,k,fast){const f=fast?.5:1;
- if(st===0){const x=PAD[k-1];await hop(x,-1.1,{h:2.2+k*.4,ms:900*f,f,spin:k===5?1:0,land:()=>{padDip(k-1);ring(x,.1,2)}})}
+ if(st===0){const x=PAD[k-1];if(k>=2)padDip(k-2);await hop(x,-1.1,{h:2.2+k*.4,ms:900*f,f,spin:k===5?1:0,land:()=>{padDip(k-1,true);ringW(x,.2,2)}})}
  else if(st===1)await climb(k,f);
  else if(st===2)await swimTo(SW0+9*k,7+2.8*k+Math.sin(k*1.7)*.8,f,{ms:1500});
  else if(st===3){const x=SX+9*k;await hop(x,FL(x)-1.2,{h:1.8,ms:800*f,f,land:()=>dust(x,FL(x))})}
@@ -515,7 +544,7 @@ async()=>{
 async()=>{
  await wait(300);
  emoji(M.x+2.6,M.y-.4,['💗','💙','✨'],8,5,1700);bubbles(M.x+2.6,M.y,6);await wait(650);
- flash();sPop();setMode('scuba');$('fhelm').animate([{transform:'scale(0) rotate(-40deg)'},{transform:'scale(1.3) rotate(6deg)'},{transform:'scale(1)'}],{duration:520*TS});
+ flash();sPop();setMode('scuba');ANIM($('fhelm'),[{transform:'scale(0) rotate(-40deg)'},{transform:'scale(1.3) rotate(6deg)'},{transform:'scale(1)'}],{duration:520*TS});
  await wait(500);M.leave=true;
  const y1=FL(SX)-1.2,x0=F.x,y0=F.y;let bc=0;
  await tween(1900,p=>{F.x=x0+(SX-x0)*p;F.y=y0+(y1-y0)*eio(p);F.rot=8*Math.sin(p*Math.PI*3);const n=Math.floor(p*12);if(n!==bc){bc=n;bubbles(F.x,F.y-1.5,2)}});
@@ -526,7 +555,7 @@ async()=>{
  await hop(SUBX,SUBY-3.4,{h:2.2,ms:700,land:()=>sweep(200,120,.25,'square',.1)});
  await tween(260,p=>{F.sx=1-.8*p;F.sy=1-.8*p});
  setMode('sub');placeSub(SUBX,SUBY,false);F.x=SUBX;F.y=SUBY;F.sx=F.sy=1;
- $('fsub').animate([{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350*TS});sPop();bubbles(SUBX,SUBY-2,6);await wait(400)},
+ ANIM($('fsub'),[{transform:'scale(.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:350*TS});sPop();bubbles(SUBX,SUBY-2,6);await wait(400)},
 async()=>{
  await subTo(CITY0,98.4,1,{ms:4800,pitch:8});
  await tween(600,p=>{F.rot=8*(1-eio(p))});F.rot=0;
@@ -537,7 +566,7 @@ async()=>{
  await hop(GX-1,FL(GX)-1.2,{h:2.4,ms:800,land:()=>dust(GX-1,FL(GX))});
  await hop(GX+14.5,FL(GX)-1.2,{h:3.8,ms:1400,land:()=>{dust(GX+14.5,FL(GX));bubbles(GX+14.5,CF-3,8)}});
  $('glow').setAttribute('opacity','1');await wait(350);
- flash();sWin();$('tcrown').setAttribute('opacity','0');const cr=$('fcrown');cr.style.display='block';cr.animate([{transform:'translateY(-60px) scale(.4)',opacity:0},{transform:'translateY(4px) scale(1.15)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700*TS});
+ flash();sWin();$('tcrown').setAttribute('opacity','0');const cr=$('fcrown');cr.style.display='block';ANIM(cr,[{transform:'translateY(-60px) scale(.4)',opacity:0},{transform:'translateY(4px) scale(1.15)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700*TS});
  emoji(GX+17,CF-3,['✨','⭐','👑','🪙'],14,7,2200);
  $('cortege').setAttribute('opacity','1');
  for(let i=0;i<5;i++){bubbles(F.x,F.y,4);await wait(320)}}
@@ -568,10 +597,10 @@ function renderTray(){$('tray').innerHTML=OBJ.map((o,i)=>S.shown[i]?'<i class="o
 async function collectObj(L){
  const o=OBJ[L];banner(o.e+' '+t().objGot+' '+o[lang]);sTok();
  const from=frogEl.getBoundingClientRect(),to=$('tray').children[L].getBoundingClientRect();
- const fin=()=>{S.shown[L]=true;renderTray();const c=$('tray').children[L];if(c&&c.animate&&!RM)c.animate([{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{duration:450})};
+ const fin=()=>{S.shown[L]=true;renderTray();const c=$('tray').children[L];if(c&&!RM)ANIM(c,[{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{duration:450})};
  if(RM){fin();return}
  const d=document.createElement('div');d.className='fly';d.textContent=o.e;d.style.left=(from.left+from.width/2-12)+'px';d.style.top=(from.top-20)+'px';document.body.appendChild(d);
- const a=d.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-40px) scale(2)',offset:.3},{transform:'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top-from.top+20)+'px) scale(.7)'}],{duration:1000*TS,easing:'ease-in-out'});
+ const a=ANIM(d,[{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-40px) scale(2)',offset:.3},{transform:'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top-from.top+20)+'px) scale(.7)'}],{duration:1000*TS,easing:'ease-in-out'});
  try{await a.finished}catch(e){}d.remove();fin()}
 function applyBar(){
  $('langBtn').textContent=lang==='fr'?'EN':'FR';document.documentElement.lang=lang;
