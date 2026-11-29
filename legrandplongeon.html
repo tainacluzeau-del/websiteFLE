@@ -221,7 +221,7 @@ h1,h2,.fr{font-family:'Fredoka',sans-serif}
 <script>
 /* =====================================================================
    BANQUE DE QUESTIONS : c'est ici qu'on ajoute les questions.
-   - Une ligne = une question : {q:"énoncé", a:"bonne réponse", w:["fausse 1","fausse 2"], e:"explication courte"}
+   - Une ligne = une question : {q:"énoncé", a:"bonne réponse", w:["fausse 1","fausse 2"], e:"explication courte", x:"English explanation (facultatif)"}
    - Mettez-la dans le tableau du bon niveau (A1, A2, B1, B2, C1, C2). Il n'y a pas de limite : plus il y en a, plus les parties sont variées.
    - À chaque partie, le jeu tire PER_LEVEL questions au hasard par niveau (les mêmes peuvent revenir d'une partie à l'autre).
    - "w" peut contenir 1, 2 ou 3 mauvaises réponses. Les réponses sont mélangées automatiquement.
@@ -359,6 +359,105 @@ const SECRET_FRAGMENTS=[
 ];
 /* OFFRE DÉBLOQUÉE avec les 5 morceaux : code et libellé de la leçon d'essai (à adapter). */
 const SECRET_OFFER={code:"ATLANTIDE",fr:"une leçon d'essai gratuite",en:"a free trial lesson"};
+/* TRADUCTIONS ANGLAISES des explications (clé = explication française). Pour une nouvelle question, vous pouvez soit ajouter x:"English explanation" dans la question, soit une entrée ici. Sans traduction, l'explication reste en français. */
+const EN_E={
+"Avec « je », le verbe « être » se conjugue ainsi : je suis.": "With « je », the verb « être » is conjugated like this: je suis.",
+"« Merci » = thank you. « S'il vous plaît » = please.": "« Merci » = thank you. « S'il vous plaît » = please.",
+"Sujet « elle » (3e personne du singulier) au présent de l’indicatif : elle mange.": "Subject « elle » (3rd person singular), present tense: elle mange.",
+"Devant une voyelle, on écrit « l' » : l'école.": "Before a vowel, we write « l' »: l'école.",
+"Provenance : Venir de + pays féminin ; Venir du + pays masculin": "Origin: venir de + feminine country; venir du + masculine country.",
+"Avec « tu », le verbe en -er se termine par -s : tu parles.": "With « tu », -er verbs end in -s: tu parles.",
+"« Bonjour » = good morning / hello. « Bonsoir » = good evening.": "« Bonjour » = good morning / hello. « Bonsoir » = good evening.",
+"Avec « nous », le verbe se termine par -ons : nous habitons.": "With « nous », the verb ends in -ons: nous habitons.",
+"« Chat » est masculin singulier avec un usage indéfini : un chat.": "« Chat » is masculine singular, with an indefinite article: un chat.",
+"Grand ≠ petit.": "Grand ≠ petit (big ≠ small).",
+"En français, on dit « avoir 20 ans » : il a vingt ans.": "In French we say « avoir 20 ans » (to have 20 years): il a vingt ans.",
+"L'ordre est : lundi, mardi, mercredi…": "The order is: lundi, mardi, mercredi…",
+"« Comment tu t'appelles ? » sert à demander le prénom.": "« Comment tu t'appelles ? » is used to ask someone's name.",
+"Sujet « elles », le verbe « être » se conjugue ainsi : elles sont.": "Subject « elles »: the verb « être » is conjugated elles sont.",
+"10 + 2 = 12 : douze.": "10 + 2 = 12: douze.",
+"« Livre » est masculin singulier : mon livre.": "« Livre » is masculine singular: mon livre.",
+"Acteur → actrice.": "Acteur → actrice.",
+"C'est le chat qui miaule ; le chien aboie ; le cheval hennit": "The cat meows (le chat miaule); the dog barks; the horse neighs.",
+"Après une négation, « un/une/des » devient « de » : je n'ai pas de frère.": "After a negation, « un/une/des » becomes « de »: je n'ai pas de frère.",
+"Futur proche : aller (au présent) + infinitif : je vais voir.": "Near future: aller (present tense) + infinitive: je vais voir.",
+"Le pain s'achète à la boulangerie.": "Bread is bought at the boulangerie (bakery).",
+"« Perdre » se conjugue avec « avoir ». Le COD « ses clés » est après le verbe : pas d'accord.": "« Perdre » takes « avoir ». The direct object « ses clés » comes after the verb: no agreement.",
+"Après un adverbe de quantité (beaucoup), on utilise « de » : beaucoup de monde.": "After an adverb of quantity (beaucoup), we use « de »: beaucoup de monde.",
+"Sujet « je » : je me lève.": "Subject « je »: je me lève.",
+"Le superlatif de « bon » est « le meilleur ».": "The superlative of « bon » is « le meilleur ».",
+"On dit « il fait beau / froid » : quel temps fait-il ?": "We say « il fait beau / froid »: quel temps fait-il ?",
+"« En » remplace « du café » (quantité non précisée).": "« En » replaces « du café » (an unspecified quantity).",
+"« Voir quelque chose » : COD → le/la/l'. Je l'ai vu.": "« Voir quelque chose »: direct object → le/la/l'. Je l'ai vu.",
+"Les médicaments s'achètent à la pharmacie.": "Medicines are bought at the pharmacie (pharmacy).",
+"Avec « je », le pronom est « me » : je dois me dépêcher.": "With « je », the pronoun is « me »: je dois me dépêcher.",
+"Quand il fait froid, on met un manteau.": "When it is cold, you wear a coat (manteau).",
+"« Aller » se conjugue avec « être » au passé composé : nous sommes allés.": "« Aller » takes « être » in the passé composé: nous sommes allés.",
+"« Vouloir que » est suivi du subjonctif : que tu sois.": "« Vouloir que » is followed by the subjunctive: que tu sois.",
+"« Voir » est suivi d'un COD : je l'ai vue (accord avec « Marie »).": "« Voir » takes a direct object: je l'ai vue (agreement with « Marie »).",
+"Si + imparfait → conditionnel présent : je lirais.": "Si + imperfect → present conditional: je lirais.",
+"Expression imagée : il pleut très fort.": "Figurative expression: it is raining very hard.",
+"« Ça fait… que » + présent pour une situation qui continue : j'habite.": "« Ça fait… que » + present tense for a situation that continues: j'habite.",
+"« Il faut que » est suivi du subjonctif : que vous fassiez.": "« Il faut que » is followed by the subjunctive: que vous fassiez.",
+"« Que » est COD de « voir » : le film que j'ai vu.": "« Que » is the direct object of « voir »: le film que j'ai vu.",
+"Verbe principal au passé : concordance → imparfait.": "Main verb in the past: sequence of tenses → imperfect.",
+"Expression familière : avoir le moral à zéro.": "Informal expression: to feel very down.",
+"Sujet du verbe « être » → « qui », suivi du subjonctif.": "Subject of the verb « être » → « qui », followed by the subjunctive.",
+"« Sans » + infinitif : sans dire au revoir.": "« Sans » + infinitive: sans dire au revoir.",
+"Verbe pronominal à la 3e personne : ils se sont levés.": "Reflexive verb, 3rd person: ils se sont levés.",
+"« Préférer A à B » : je préfère le thé au café.": "« Préférer A à B »: je préfère le thé au café.",
+"Habitude dans le passé : imparfait. J'allais.": "Past habit: imperfect. J'allais.",
+"« Bien que » est suivi du subjonctif : bien qu'il soit.": "« Bien que » is followed by the subjunctive: bien qu'il soit.",
+"« Parler de » → le livre dont je t'ai parlé.": "« Parler de » → le livre dont je t'ai parlé.",
+"Concordance des temps : verbe principal au passé → plus-que-parfait : il avait mangé.": "Sequence of tenses: main verb in the past → pluperfect: il avait mangé.",
+"« Malgré » exprime l'opposition : malgré le mauvais temps.": "« Malgré » expresses opposition: malgré le mauvais temps.",
+"C'est donner son avis alors qu'on ne vous l'a pas demandé.": "It means giving your opinion when nobody asked for it.",
+"Si + plus-que-parfait → conditionnel passé : je ne serais pas venu.": "Si + pluperfect → past conditional: je ne serais pas venu.",
+"« Il faut que » → subjonctif : que tu prennes.": "« Il faut que » → subjunctive: que tu prennes.",
+"Poser un lapin à quelqu'un, c'est ne pas venir au rendez-vous.": "« Poser un lapin à quelqu'un » means not showing up to a meeting.",
+"« Comme si » est suivi de l'imparfait : comme si elle savait.": "« Comme si » is followed by the imperfect: comme si elle savait.",
+"À + le = au : dû au travail.": "À + le = au: dû au travail.",
+"« Néanmoins » et « cependant » expriment l'opposition.": "« Néanmoins » and « cependant » both express opposition (however).",
+"Ordre des pronoms : me + les + verbe : peux-tu me les envoyer ?": "Order of pronouns: me + les + verb: peux-tu me les envoyer ?",
+"C'est porter ses plus beaux vêtements.": "It means wearing your best clothes.",
+"« Venir » se conjugue avec « être » : ne pas être venue.": "« Venir » takes « être »: ne pas être venue.",
+"Être + participe passé + complément d'agent : voix passive.": "Être + past participle + agent complement: passive voice.",
+"« Quoi que » (même si) est suivi du subjonctif : quoi qu'il arrive. Attention : « quoi que » en deux mots.": "« Quoi que » (whatever) is followed by the subjunctive: quoi qu'il arrive. Note: « quoi que » is written as two words.",
+"Le COD « les lettres » est placé avant le verbe : accord au féminin pluriel.": "The direct object « les lettres » comes before the verb: feminine plural agreement.",
+"Exemple : « il nous a quittés » pour « il est mort ».": "Example: « il nous a quittés » (he left us) instead of « il est mort » (he died).",
+"Passé simple d'« ouvrir » : elle ouvrit (verbe conjugué comme un verbe en -er).": "Passé simple of « ouvrir »: elle ouvrit (conjugated like an -er verb).",
+"Expression tirée de La Farce de Maître Pathelin : reprendre le sujet principal.": "Expression from the medieval play La Farce de Maître Pathelin: to return to the main subject.",
+"« Il a fallu que » est suivi du subjonctif : qu'ils disent.": "« Il a fallu que » is followed by the subjunctive: qu'ils disent.",
+"Exemple : « Cet homme est un lion » (sans « comme »).": "Example: « Cet homme est un lion » (no « comme »).",
+"S'enorgueillir de sa réussite : en être très fier.": "S'enorgueillir de sa réussite: to be very proud of one's success.",
+"« Douter que » est suivi du subjonctif : qu'il dise.": "« Douter que » is followed by the subjunctive: qu'il dise.",
+"On monte toujours vers le haut : « en haut » est redondant.": "You always go up toward the top: « en haut » is redundant.",
+"On atteint deux objectifs d'un seul geste.": "You reach two goals with a single action.",
+"« Censé » = supposé. « Sensé » = raisonnable.": "« Censé » = supposed to. « Sensé » = sensible.",
+"Il a argué de sa fatigue pour partir plus tôt.": "He argued his tiredness as a reason to leave earlier.",
+"Une rencontre fortuite est une rencontre due au hasard.": "A fortuitous meeting is a meeting due to chance.",
+"Exemple : « Lui, content ? » au lieu de « Lui, il est content ? ».": "Example: « Lui, content ? » instead of « Lui, il est content ? ».",
+"« Quelque… que » (concession) est suivi du subjonctif : quelque intelligents qu'ils soient.": "« Quelque… que » (concession) is followed by the subjunctive: quelque intelligents qu'ils soient.",
+"Exemple : « Ce n'est pas mauvais » pour « C'est très bon ».": "Example: « Ce n'est pas mauvais » (it's not bad) to mean « C'est très bon » (it's very good).",
+"Le COD est « la main », placé après : pas d'accord. « Se » est COI.": "The direct object is « la main », placed after: no agreement. « Se » is an indirect object.",
+"Le mot s'écrit « rythme », avec « rh » au début et « y » au milieu.": "The word is spelled « rythme », with « rh » at the beginning and « y » in the middle.",
+"Du latin « ubique » = partout.": "From Latin « ubique » = everywhere.",
+"Un oxymore associe deux termes contradictoires : obscure clarté.": "An oxymoron joins two contradictory terms: obscure clarté (dark brightness).",
+"Être obséquieux, c'est flatter de manière exagérée.": "Being obsequious means flattering in an exaggerated way.",
+"« Falloir » est impersonnel : son participe passé « fallu » est invariable.": "« Falloir » is impersonal: its past participle « fallu » never changes.",
+"Après « dès que » + passé simple, on emploie le passé antérieur : il eut fini.": "After « dès que » + passé simple, we use the past anterior: il eut fini.",
+"Du grec « hapax » : une seule fois.": "From Greek « hapax »: once only.",
+"Une entreprise pérenne est une entreprise durable.": "A pérenne company is a lasting company.",
+"Un texte abscons est obscur, peu accessible.": "An abscons text is obscure and hard to access.",
+"Dilemme s'écrit avec deux « m » et un seul « l ».": "Dilemme is written with two « m » and a single « l ».",
+"C'est un petit logement que l'on garde pour ses séjours dans une ville.": "It is a small home kept for stays in a city.",
+"« Quoique » (conjonction, = bien que) s'écrit en un mot et se construit avec le subjonctif.": "« Quoique » (conjunction, = although) is written as one word and takes the subjunctive.",
+"« Craindre que » est suivi du subjonctif : qu'il ne soit trop tard.": "« Craindre que » is followed by the subjunctive: qu'il ne soit trop tard.",
+"« Succéder à » est un verbe indirect : le participe passé reste invariable.": "« Succéder à » takes an indirect object: the past participle stays unchanged.",
+"Tergiverser, c'est user de détours pour éviter de décider ou de répondre.": "To tergiverse is to use detours to avoid deciding or answering.",
+"Verbe pronominal essentiellement : le participe s'accorde avec le sujet (elle).": "Essentially reflexive verb: the participle agrees with the subject (elle).",
+"Le COD « que » (les pommes) est placé avant le verbe : accord au féminin pluriel.": "The direct object « que » (les pommes) comes before the verb: feminine plural agreement."
+};
 const LEVELS=['A1','A2','B1','B2','C1','C2'];
 
 /* ---------- i18n UI ---------- */
@@ -706,7 +805,7 @@ function reveal(k){
  panel.querySelectorAll('.opt').forEach((b,i)=>{if(cur.opts[i]===q.a)b.classList.add('good');else if(i===k)b.classList.add('bad')});
  $('opts').classList.add('done');if(ok)return;
  $('expl').classList.add('on');
- $('expl').innerHTML='<b>'+t().bad+'</b> '+t().ans+' <b>'+esc(q.a)+'</b>.'+(q.e?' '+esc(q.e):'');
+ $('expl').innerHTML='<b>'+t().bad+'</b> '+t().ans+' <b>'+esc(q.a)+'</b>.'+(q.e?' '+esc((lang==='en'&&(q.x||(typeof EN_E!=='undefined'&&EN_E[q.e])))||q.e):'');
  $('nx').hidden=false;$('nx').onclick=advance;try{$('nx').focus({preventScroll:true})}catch(e){}}
 async function advance(){
  if(S.lock)return;S.lock=true;clearTimeout(S.timer);
